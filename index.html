@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language Flashcards</title>
+    <style>
+        :root {
+            --flashcardflipped: #74301E;
+            --flashcard: #8B8A7F;
+            --heading: gold;
+        }
+
+        @font-face {
+            font-family: garamond;
+            src: url(./EBGaramond-VariableFont_wght.ttf);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: garamond;
+        }
+
+        body {
+            background-image: url('./imgs/englandbg.jpg');
+            background-repeat: no-repeat;
+            background-size: cover;
+            /* background-position: center; */
+            font-family: Arial, sans-serif;
+            text-align: center;
+            /* position: relative; */
+            margin: 0;
+            /* Removes default margin */
+            height: 100vh;
+            /* Makes sure body covers full viewport */
+            overflow: hidden;
+            /* Hides any unnecessary scroll */
+        }
+
+        #main-heading {
+            margin: 30px;
+            color: var(--heading);
+            font-size: 50px;
+        }
+
+        .flashcard-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 300px;
+        }
+
+        .flashcard {
+            width: 460px;
+            height: 250px;
+            perspective: 1000px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .flashcard div {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            backface-visibility: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 32px;
+            color: gold;
+            background: var(--flashcardflipped);
+            transition: transform 0.6s;
+            border-radius: 20px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            box-shadow: 0px 5px 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .flashcard .back {
+            transform: rotateY(180deg);
+            background: var(--flashcard);
+        }
+
+        .flashcard.flipped .front {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard.flipped .back {
+            transform: rotateY(0);
+        }
+
+        .controls {
+            margin-bottom: 20px;
+        }
+
+        .progress {
+            margin-top: 20px;
+            color: var(--heading);
+            font-size: large;
+        }
+
+        .custom-dropdown {
+            position: relative;
+            display: inline-block;
+            width: max-content;
+        }
+
+        .dropdown-btn {
+            background: var(--flashcardflipped);
+            border: 1px solid var(--heading);
+            padding: 10px 20px;
+            border-radius: 8px;
+            color: var(--heading);
+            font-size: larger;
+            cursor: pointer;
+            margin-right: 15px;
+            width: 100%;
+        }
+
+        /* .btn {
+            background: var(--flashcardflipped);
+            border: 1px solid var(--heading);
+            padding: 10px 20px;
+            border-radius: 8px;
+            color: var(--heading);
+            font-size: larger;
+            cursor: pointer;
+            margin-left: 6px;
+        } */
+
+        .btn {
+            padding: 10px 20px;
+            border: 1px solid rgba(0, 0, 0, 0.459);
+            border-radius: 50px;
+            font-weight: 500;
+            font-size: 18px;
+            color: var(--flashcardflipped);
+            position: relative;
+            overflow: hidden;
+            background-color: var(--heading);
+        }
+
+        .btn::after {
+            content: "";
+            position: absolute;
+            height: 100%;
+            width: 100%;
+            background-color: var(--flashcardflipped);
+            left: 0;
+            bottom: -100%;
+            border-radius: 50%;
+            transition: all ease 0.3s;
+            cursor: pointer;
+        }
+
+        .btn:hover::after {
+            bottom: 0;
+            border-radius: 0;
+            cursor: pointer;
+        }
+
+        .btn a {
+            color: var(--flashcardflipped);
+            text-decoration: none;
+            position: relative;
+            z-index: 9;
+        }
+
+        .btn:hover a {
+            color: white;
+            cursor: pointer;
+        }
+
+        /* .dropdown-btn:hover {
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            border-bottom-right-radius: 0px;
+            border-bottom-left-radius: 0px;
+            border-bottom: none;
+        } */
+
+        .dropdown-icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+        }
+        .dropdown-icon:hover{
+            color:white;
+        }
+
+        .dropdown-content {
+            width: 100%;
+            /* Ensures it takes the full width of the parent container */
+            background: white;
+            padding: 10px 20px;
+            color: black;
+            font-size: larger;
+            cursor: pointer;
+            display: none;
+            position: absolute;
+            box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
+            border-bottom-right-radius: 8px;
+            border-bottom-left-radius: 8px;
+            z-index: 1;
+        }
+
+        .custom-dropdown:hover .dropdown-content {
+            display: block;
+            background-color: white;
+            color: black;
+        }
+
+        .dropdown-item {
+            margin: 10px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .dropdown-item:hover {
+            color: var(--flashcardflipped);
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1 id="main-heading">Language Flashcards</h1>
+    </header>
+
+    <div class="controls">
+        <div class="custom-dropdown">
+            <button class="dropdown-btn" id="language">
+                <img src="./imgs/england.png" alt="English" class="dropdown-icon"> English
+            </button>
+            <div class="dropdown-content">
+                <div class="dropdown-item" onclick="changeLanguage('english', './imgs/england.png', 'English')">
+                    <img src="./imgs/england.png" alt="English" class="dropdown-icon"> English
+                </div>
+                <div class="dropdown-item" onclick="changeLanguage('turkish', './imgs/turkey.png', 'Turkish')">
+                    <img src="./imgs/turkey.png" alt="Turkish" class="dropdown-icon"> Turkish
+                </div>
+                <div class="dropdown-item" onclick="changeLanguage('german', './imgs/germany.png', 'German')">
+                    <img src="./imgs/germany.png" alt="German" class="dropdown-icon"> German
+                </div>
+
+            </div>
+        </div>
+
+        <button class="btn" id="flip"><a>Flip Card</a></button>
+        <button class="btn" id="next"><a >Next</a></button>
+        <button class="btn" id="shuffle"><a >Shuffle</a></button>
+        <button class="btn" id="reset"><a >Reset</a></button>
+    </div>
+
+    <div class="flashcard-container">
+        <div class="flashcard" id="flashcard">
+            <div class="front" id="front">
+                Word</div>
+            <div class="back" id="back">
+                Translation</div>
+        </div>
+    </div>
+
+    <div class="progress">Card <span id="current">1</span> / <span id="total">10</span></div>
+
+    <script>
+        const words = {
+            english: [
+                { word: "Sun", translation: "Sun", img: "./imgs/sun.png" },
+                { word: "Moon", translation: "Moon", img: "./imgs/moon.png" },
+                { word: "Flower", translation: "Flower", img: "./imgs/flower.png" },
+                { word: "Cat", translation: "Cat", img: "./imgs/cat.png" },
+                { word: "Dog", translation: "Dog", img: "./imgs/dog.png" },
+                { word: "Fish", translation: "Fish", img: "./imgs/fish.png" },
+                { word: "Airplane", translation: "Airplane", img: "./imgs/airplane.png" },
+                { word: "Book", translation: "Book", img: "./imgs/book.png" },
+                { word: "Clock", translation: "Clock", img: "./imgs/clock.png" },
+                { word: "Rain", translation: "Rain", img: "./imgs/rain.png" }
+            ],
+            turkish: [
+                { word: "Güneş", translation: "Sun", img: "./imgs/sun.png" },
+                { word: "Ay", translation: "Moon", img: "./imgs/moon.png" },
+                { word: "Çiçek", translation: "Flower", img: "./imgs/flower.png" },
+                { word: "Kedi", translation: "Cat", img: "./imgs/cat.png" },
+                { word: "Köpek", translation: "Dog", img: "./imgs/dog.png" },
+                { word: "Balık", translation: "Fish", img: "./imgs/fish.png" },
+                { word: "Uçak", translation: "Airplane", img: "./imgs/airplane.png" },
+                { word: "Kitap", translation: "Book", img: "./imgs/book.png" },
+                { word: "Saat", translation: "Clock", img: "./imgs/clock.png" },
+                { word: "Yağmur", translation: "Rain", img: "./imgs/rain.png" }
+            ],
+            german: [
+                { word: "Sonne", translation: "Sun", img: "./imgs/sun.png" },
+                { word: "Mond", translation: "Moon", img: "./imgs/moon.png" },
+                { word: "Blume", translation: "Flower", img: "./imgs/flower.png" },
+                { word: "Katze", translation: "Cat", img: "./imgs/cat.png" },
+                { word: "Hund", translation: "Dog", img: "./imgs/dog.png" },
+                { word: "Fisch", translation: "Fish", img: "./imgs/fish.png" },
+                { word: "Flugzeug", translation: "Airplane", img: "./imgs/airplane.png" },
+                { word: "Buch", translation: "Book", img: "./imgs/book.png" },
+                { word: "Uhr", translation: "Clock", img: "./imgs/clock.png" },
+                { word: "Regen", translation: "Rain", img: "./imgs/rain.png" }
+            ]
+        };
+
+        let currentIndex = 0;
+        let currentLanguage = "english";
+        let shuffledWords = [...words[currentLanguage]];
+
+        function loadCard() {
+            const front = document.getElementById("front");
+            const back = document.getElementById("back");
+
+            front.innerHTML = `<img src="${shuffledWords[currentIndex].img}" height="200" width="200"><h1>${shuffledWords[currentIndex].word}</h1>`;
+            back.innerHTML = `<img src="${shuffledWords[currentIndex].img}" height="200" width="200"><h1>${shuffledWords[currentIndex].translation}</h1>`;
+
+            document.getElementById("current").innerText = currentIndex + 1;
+            document.getElementById("total").innerText = shuffledWords.length;
+        }
+
+        document.getElementById("flip").addEventListener("click", () => {
+            document.getElementById("flashcard").classList.toggle("flipped");
+        });
+
+        document.getElementById("next").addEventListener("click", () => {
+            if (currentIndex < shuffledWords.length - 1) {
+                currentIndex++;
+                loadCard();
+            }
+        });
+
+        document.getElementById("shuffle").addEventListener("click", () => {
+            shuffledWords.sort(() => Math.random() - 0.5);
+            currentIndex = 0;
+            loadCard();
+        });
+
+        document.getElementById("reset").addEventListener("click", () => {
+            currentIndex = 0;
+            shuffledWords = [...words[currentLanguage]];
+            loadCard();
+        });
+
+        function changeLanguage(language, flagSrc, languageName) {
+            const button = document.getElementById("language");
+            const flagImg = button.querySelector(".dropdown-icon");
+
+            flagImg.src = flagSrc;
+            button.innerHTML = `<img src="${flagSrc}" alt="${languageName}" class="dropdown-icon"> ${languageName}`;
+
+            currentLanguage = language;
+
+            console.log("Current language is: " + currentLanguage);
+
+            shuffledWords = [...words[currentLanguage]];
+            currentIndex = 0;
+
+            // You can customize the paths based on the language
+            switch (currentLanguage) {
+                case "english":
+                    bgImage = "url('./imgs/englandbg.jpg')";
+                    changeRootVariable('--flashcardflipped', '#74301E');
+                    changeRootVariable('--flashcard', '#8B8A7F');
+                    changeRootVariable('--heading', 'gold');
+                    break;
+                case "turkish":
+                    bgImage = "url('./imgs/turkishbg.png')";
+                    changeRootVariable('--flashcardflipped', '#B8260B');
+                    changeRootVariable('--flashcard', '#8B0000');
+                    changeRootVariable('--heading', '#F7DBBE');
+                    break;
+                case "german":
+                    bgImage = "url('./imgs/germanybg.jpg')";
+                    changeRootVariable('--flashcardflipped', 'grey');
+                    changeRootVariable('--flashcard', '#E9B900');
+                    changeRootVariable('--heading', '#00030F');
+                    break;
+                default:
+                    bgImage = "url('./imgs/englandbg.jpg')";
+                    changeRootVariable('--flashcardflipped', '#74301E');
+                    changeRootVariable('--flashcard', '#8B8A7F');
+                    changeRootVariable('--heading', 'gold');
+                    break;
+            }
+
+            // Set the background image for the body element
+            document.body.style.backgroundImage = bgImage;
+
+
+            // Reload the flashcard content
+            loadCard();
+        }
+
+        function changeRootVariable(variable, value) {
+            // Access the :root element
+            const root = document.documentElement;
+
+            // Set the CSS variable
+            root.style.setProperty(variable, value);
+        }
+
+
+
+        loadCard();
+    </script>
+
+
+</body>
+
+</html>
